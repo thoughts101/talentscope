@@ -9,6 +9,11 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // On Vercel, the Supabase integration wires POSTGRES_URL_NON_POOLING up
+    // automatically (needed here since `prisma migrate deploy` requires a
+    // direct connection — pgbouncer's transaction-mode pooling doesn't
+    // support the advisory locks it uses). Falls back to DATABASE_URL for
+    // local dev, where only that var is set.
+    url: process.env["POSTGRES_URL_NON_POOLING"] ?? process.env["DATABASE_URL"],
   },
 });
