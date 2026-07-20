@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Job {
+  id           String        @id @default(cuid())
+  title        String
+  description  String
+  requirements Requirement[]
+  candidates   Candidate[]
+  createdAt    DateTime      @default(now())
+}
+
+enum RequirementType {
+  MUST_HAVE
+  NICE_TO_HAVE
+}
+
+model Requirement {
+  id    String           @id @default(cuid())
+  jobId String
+  job   Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  text  String
+  type  RequirementType
+  order Int
+}
+
+enum CandidateStatus {
+  PENDING
+  SCREENED
+  FAILED
+}
+
+model Candidate {
+  id                  String           @id @default(cuid())
+  jobId               String
+  job                 Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidateRef        String
+  rawResumeText       String
+  redactedResumeText  String
+  status              CandidateStatus  @default(PENDING)
+  screeningResult     ScreeningResult?
+  createdAt           DateTime         @default(now())
+}
+
+enum Recommendation {
+  RECOMMEND
+  HOLD
+  REJECT
+}
+
+model ScreeningResult {
+  id                 String         @id @default(cuid())
+  candidateId        String         @unique
+  candidate          Candidate      @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  recommendation     Recommendation
+  confidence         Float
+  mustHaveCoverage   Float
+  niceToHaveCoverage Float
+  reasons            Json
+  flags              Json
+  rawModelResponse   Json
+  createdAt          DateTime       @default(now())
+}
